@@ -1,7 +1,6 @@
-package frontend;
+package frontend.menus;
 import frontend.Leitor;
 import backend.Sistema.Sistema;
-import java.util.Scanner;
 import backend.Utilizadores.Utilizador;
 
 public class menu {
@@ -17,15 +16,10 @@ public class menu {
 
 
     public void iniciarMenu() {
-        Scanner scanner = new Scanner(System.in);
         boolean on = true;
-
-        Utilizador utilizadorAtual = null;
-
-
         while (on) {
             System.out.println("Bem-vindo");
-            System.out.println("1 - Mostrar todos os utilizadores");
+            System.out.println("1 - Fazer login");
             System.out.println("2 - Sair");
 
             
@@ -47,18 +41,19 @@ public class menu {
         int MAX_TENTATIVAS = 3;
 
         for(int t = 0; t <= MAX_TENTATIVAS; t++){
-            String email = Leitor.LeitorString("Email:");
-            String password = Leitor.LeitorString("Password");
+            String email = Leitor.LeitorString("Email: ");
+            String password = Leitor.LeitorString("Password: ");
 
             Utilizador u = sistema.autenticar(email,password);
             if(u!= null){
                 System.out.println("Bem vindo, " + u.getNome() + "!");
                 //encaminhar(u) (isto é o novo metodo para encaminhar o utilizador encontrado para o seu respetivo menu (dependendo da classe obviamente)).
+                return;
             }
             System.out.println("Credenciais inválidas!");
         }
         System.out.println("Numero de tentativas excedidas.");
     }
 
-    
+    //fazer o metodo para encaminhar o utilizador baseado na sua classe
 }

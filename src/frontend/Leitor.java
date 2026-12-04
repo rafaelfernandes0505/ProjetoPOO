@@ -1,5 +1,7 @@
 package frontend;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.Scanner;
 
 // método para ler valores e valida-los
@@ -46,4 +48,14 @@ public class Leitor {
             }
         }
     }
+    public static LocalDate LeitorData(String texto) {
+    while (true) {
+        String t = LeitorString(texto + "(dd/MM/aaaa): ");
+        try {
+            return LocalDate.parse(t, java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+        } catch (DateTimeParseException e) {
+            System.out.println("ERRO: Data inválida. Use o formato dd/MM/aaaa.");
+        }
+    }
+}
 }

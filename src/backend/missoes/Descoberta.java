@@ -1,74 +1,46 @@
 package backend.missoes;
+
+import java.time.LocalDate;
+
 import backend.habitantes.Habitante;
 
+public class Descoberta {
 
-public class Descoberta{
-    int id;
-    Missao missao;
-    Habitante responsavel;
-    String tipo;
-    int data;
-    String descrição;
+    private static int proximoId = 1;
 
-     public Descoberta(int id, Missao missao, Habitante responsavel,
-                      String tipo, int data, String descrição) {
-        this.id = id;
+    private final int id;
+    private final Missao missao;
+    private final Habitante responsavel;
+    private String tipo;
+    private LocalDate data;
+    private String descricao;
+
+    public Descoberta(Missao missao, Habitante responsavel,
+                      String tipo, LocalDate data, String descricao) {
+        this.id = proximoId++;
         this.missao = missao;
         this.responsavel = responsavel;
         this.tipo = tipo;
         this.data = data;
-        this.descrição = descrição;
+        this.descricao = descricao;
     }
 
-    // Getters
-    public int getId() {
-        return id;
-    }
+    public int getId() { return id; }
+    public Missao getMissao() { return missao; }
+    public Habitante getResponsavel() { return responsavel; }
 
-    public Missao getMissao() {
-        return missao;
-    }
+    public String getTipo() { return tipo; }
+    public void setTipo(String tipo) { this.tipo = tipo; }
 
-    public Habitante getResponsavel() {
-        return responsavel;
-    }
+    public LocalDate getData() { return data; }
+    public void setData(LocalDate data) { this.data = data; }
 
-    public String getTipo() {
-        return tipo;
-    }
+    public String getDescricao() { return descricao; }
+    public void setDescricao(String descricao) { this.descricao = descricao; }
 
-    public int getData() {
-        return data;
+    @Override
+    public String toString() {
+        return "[" + id + "] " + tipo + " | " + data + " | Missão: " + missao.getDesignacao()
+                + " | Responsável: " + responsavel.getNome() + "\n     " + descricao;
     }
-
-    public String getDescrição() {
-        return descrição;
-    }
-
-    // Setters
-    public void setId(int id) {
-        this.id = id;
-    }
-
-    public void setMissao(Missao missao) {
-        this.missao = missao;
-    }
-
-    public void setResponsavel(Habitante responsavel) {
-        this.responsavel = responsavel;
-    }
-
-    public void setTipo(String tipo) {
-        this.tipo = tipo;
-    }
-
-    public void setData(int data) {
-        this.data = data;
-    }
-
-    public void setDescrição(String descrição) {
-        this.descrição = descrição;
-    }
-
-    
 }

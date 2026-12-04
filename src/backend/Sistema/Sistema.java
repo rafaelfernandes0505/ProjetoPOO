@@ -1,9 +1,14 @@
 package backend.Sistema;
 
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 
 import backend.colonias.Colonia;
 import backend.gestores.Gestor;
+import backend.habitantes.Habitante;
+import backend.missoes.Descoberta;
+import backend.missoes.EstadoMissao;
 import backend.missoes.Missao;
 import backend.Utilizadores.Utilizador;
 
@@ -102,4 +107,57 @@ public class Sistema {
     public ArrayList<Missao> getMissoes() {
         return missoes;
     }
+
+    private ArrayList<Descoberta> descobertas = new ArrayList<>();
+
+public ArrayList<Habitante> getHabitantes() {
+    ArrayList<Habitante> lista = new ArrayList<>();
+    for (Utilizador u : utilizadores) {
+        if (u instanceof Habitante h) lista.add(h);
+    }
+    return lista;
+}
+
+public Utilizador procurarUtilizadorPorId(int id) {
+    for (Utilizador u : utilizadores) {
+        if (u.getId() == id) return u;
+    }
+    return null;
+}
+
+// false se for um gestor com missões (mantém a integridade dos dados)
+public boolean removerUtilizador(Utilizador u) {
+    if (u instanceof Gestor g && !g.getMissoes().isEmpty()) return false;
+    if (u instanceof Habitante h) {
+        h.getColonia().removerHabitante(h.getId());
+        for (Missao m : missoes) m.removerParticipante(h);
+    }
+    return utilizadores.remove(u);
+}
+
+public void alterarEstadoMissao(Missao m, EstadoMissao novo) {
+    boolean passaAConcluida = novo == EstadoMissao.CONCLUIDA
+                              && m.getEstado() != EstadoMissao.CONCLUIDA;
+    m.setEstado(novo);
+    if (passaAConcluida) {
+        Set<Colonia> envolvidas = new HashSet<>();
+        for (Habitante h : m.getEquipa()) envolvidas.add(h.getColonia());
+        for (Colonia c : envolvidas) c.incrementarMissoesConcluidas();
+    }
+}
+
+public void adicionarDescoberta(Descoberta d) { descobertas.add(d); }
+public ArrayList<Descoberta> getDescobertas() { return descobertas; }
+
+public int contarDescobertas(Missao m) {
+    int n = 0;
+    for (Descoberta d : descobertas) if (d.getMissao() == m) n++;
+    return n;
+}
+
+public int contarDescobertas(Habitante h) {
+    int n = 0;
+    for (Descoberta d : descobertas) if (d.getResponsavel() == h) n++;
+    return n;
+}
 }

@@ -2,7 +2,6 @@ package frontend.menus;
 
 import backend.Sistema.Sistema;
 import backend.habitantes.Habitante;
-import backend.missoes.EstadoMissao;
 import backend.missoes.Missao;
 import frontend.Leitor;
 
@@ -46,8 +45,14 @@ public abstract class MenuHabitante {
     private void verDados() {
         System.out.println("\n" + habitante);
         System.out.println("Profissão: " + habitante.getProfissao());
-        System.out.println("Colónia: " + habitante.getColonia().getNome()
-                + " (" + habitante.getColonia().getPlaneta() + ")");
+
+        if (habitante.temColonia()) {
+            System.out.println("Colónia: " + habitante.getColonia().getNome()
+                    + " (" + habitante.getColonia().getPlaneta() + ")");
+        } else {
+            System.out.println("Colónia: ainda sem colónia atribuída");
+        }
+
         mostrarDadosEspecificos();
     }
 
@@ -97,20 +102,11 @@ public abstract class MenuHabitante {
         }
     }
 
+    // o cálculo está no Sistema (back-end); o menu só mostra os valores
     private void verEstatisticas() {
-        int participa = 0;
-        int concluidas = 0;
-        for (Missao m : sistema.getMissoes()) {
-            if (m.getEquipa().contains(habitante)) {
-                participa++;
-                if (m.getEstado() == EstadoMissao.CONCLUIDA) {
-                    concluidas++;
-                }
-            }
-        }
         System.out.println("\n--- Estatísticas pessoais ---");
-        System.out.println("Missões em que participa: " + participa);
-        System.out.println("Missões realizadas (concluídas): " + concluidas);
-        System.out.println("Descobertas registadas: (a implementar)");
+        System.out.println("Missões em que participa: " + sistema.contarMissoesParticipadas(habitante));
+        System.out.println("Missões realizadas (concluídas): " + sistema.contarMissoesRealizadas(habitante));
+        System.out.println("Descobertas registadas: " + sistema.contarDescobertas(habitante));
     }
 }

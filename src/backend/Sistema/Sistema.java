@@ -1,22 +1,21 @@
 package backend.Sistema;
 
 import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.Set;
 
+import backend.Utilizadores.Utilizador;
 import backend.colonias.Colonia;
 import backend.gestores.Gestor;
 import backend.habitantes.Habitante;
 import backend.missoes.Descoberta;
 import backend.missoes.EstadoMissao;
 import backend.missoes.Missao;
-import backend.Utilizadores.Utilizador;
 
 public class Sistema {
 
     private ArrayList<Utilizador> utilizadores = new ArrayList<>();
     private ArrayList<Colonia> colonias = new ArrayList<>();
     private ArrayList<Missao> missoes = new ArrayList<>();
+    private ArrayList<Descoberta> descobertas = new ArrayList<>();
 
     // ---------- Utilizadores ----------
 
@@ -38,16 +37,25 @@ public class Sistema {
         return null;
     }
 
-    public void listarUtilizadores() {
-    if (utilizadores.isEmpty()) {
-        System.out.println("Não existem utilizadores registados.");
-        return;
+    public Utilizador procurarUtilizadorPorId(int id) {
+        for (Utilizador u : utilizadores) {
+            if (u.getId() == id) {
+                return u;
+            }
+        }
+        return null;
     }
 
-    for (int i = 0; i < utilizadores.size(); i++) {
-        System.out.println((i + 1) + ". " + utilizadores.get(i));
+    public void listarUtilizadores() {
+        if (utilizadores.isEmpty()) {
+            System.out.println("Não existem utilizadores registados.");
+            return;
+        }
+
+        for (int i = 0; i < utilizadores.size(); i++) {
+            System.out.println((i + 1) + ". " + utilizadores.get(i));
+        }
     }
-}
 
     // devolve false se o email já existir (evita duplicados)
     public boolean adicionarUtilizador(Utilizador u) {
@@ -60,6 +68,61 @@ public class Sistema {
 
     public ArrayList<Utilizador> getUtilizadores() {
         return utilizadores;
+    }
+
+    public ArrayList<Habitante> getHabitantes() {
+        ArrayList<Habitante> lista = new ArrayList<>();
+        for (Utilizador u : utilizadores) {
+            if (u instanceof Habitante h) lista.add(h);
+        }
+        return lista;
+    }
+
+    public ArrayList<Gestor> getGestores() {
+        ArrayList<Gestor> lista = new ArrayList<>();
+        for (Utilizador u : utilizadores) {
+            if (u instanceof Gestor g) lista.add(g);
+        }
+        return lista;
+    }
+
+    // ---------- Habitantes ----------
+
+    // regista o habitante no sistema (ainda sem colónia)
+    public boolean adicionarHabitante(Habitante h) {
+        return adicionarUtilizador(h);
+    }
+
+    // atribui (ou muda) a colónia do habitante, mantendo os dois lados sincronizados
+    public boolean atribuirColonia(Habitante h, Colonia nova) {
+        if (nova == null) return false;
+
+        Colonia atual = h.getColonia();
+        if (atual == nova) return false;
+
+        if (atual != null) {
+            atual.removerHabitante(h.getId());
+        }
+        nova.adicionarHabitante(h);
+        h.setColonia(nova);
+        return true;
+    }
+
+    // remove da colónia (se tiver), de todas as equipas e do sistema
+    public boolean removerHabitante(Habitante h) {
+        if (h.getColonia() != null) {
+            h.getColonia().removerHabitante(h.getId());
+        }
+        for (Missao m : missoes) {
+            m.removerParticipante(h);
+        }
+        return utilizadores.remove(h);
+    }
+
+    // não deixa remover gestores que ainda têm missões associadas
+    public boolean removerGestor(Gestor g) {
+        if (g.getNumeroMissoes() > 0) return false;
+        return utilizadores.remove(g);
     }
 
     // ---------- Colónias ----------
@@ -91,8 +154,7 @@ public class Sistema {
 
     public void adicionarMissao(Missao m) {
         missoes.add(m);
-        Gestor g = m.getGestor();
-        g.adicionarMissao(m);
+        m.getGestor().adicionarMissao(m);
     }
 
     public Missao procurarMissaoPorId(int id) {
@@ -108,56 +170,72 @@ public class Sistema {
         return missoes;
     }
 
-    private ArrayList<Descoberta> descobertas = new ArrayList<>();
+    // só permite avançar: PLANEADA -> EM_CURSO -> CONCLUIDA
+    public boolean alterarEstadoMissao(Missao m, EstadoMissao novo) {
+        EstadoMissao atual = m.getEstado();
+        if (novo.ordinal() <= atual.ordinal()) return false;
 
-public ArrayList<Habitante> getHabitantes() {
-    ArrayList<Habitante> lista = new ArrayList<>();
-    for (Utilizador u : utilizadores) {
-        if (u instanceof Habitante h) lista.add(h);
+        m.setEstado(novo);
+
+        if (novo == EstadoMissao.CONCLUIDA) {
+            // conta 1 missão concluída por cada colónia presente na equipa
+            ArrayList<Colonia> contadas = new ArrayList<>();
+            for (Habitante h : m.getEquipa()) {
+                Colonia c = h.getColonia();
+                if (c != null && !contadas.contains(c)) {
+                    contadas.add(c);
+                    c.incrementarMissoesConcluidas();
+                }
+            }
+        }
+        return true;
     }
-    return lista;
-}
 
-public Utilizador procurarUtilizadorPorId(int id) {
-    for (Utilizador u : utilizadores) {
-        if (u.getId() == id) return u;
+    // ---------- Descobertas ----------
+
+    public void adicionarDescoberta(Descoberta d) {
+        descobertas.add(d);
     }
-    return null;
-}
 
-// false se for um gestor com missões (mantém a integridade dos dados)
-public boolean removerUtilizador(Utilizador u) {
-    if (u instanceof Gestor g && !g.getMissoes().isEmpty()) return false;
-    if (u instanceof Habitante h) {
-        h.getColonia().removerHabitante(h.getId());
-        for (Missao m : missoes) m.removerParticipante(h);
+    public ArrayList<Descoberta> getDescobertas() {
+        return descobertas;
     }
-    return utilizadores.remove(u);
-}
 
-public void alterarEstadoMissao(Missao m, EstadoMissao novo) {
-    boolean passaAConcluida = novo == EstadoMissao.CONCLUIDA
-                              && m.getEstado() != EstadoMissao.CONCLUIDA;
-    m.setEstado(novo);
-    if (passaAConcluida) {
-        Set<Colonia> envolvidas = new HashSet<>();
-        for (Habitante h : m.getEquipa()) envolvidas.add(h.getColonia());
-        for (Colonia c : envolvidas) c.incrementarMissoesConcluidas();
+    public ArrayList<Descoberta> getDescobertasDaMissao(Missao m) {
+        ArrayList<Descoberta> lista = new ArrayList<>();
+        for (Descoberta d : descobertas) {
+            if (d.getMissao() == m) {
+                lista.add(d);
+            }
+        }
+        return lista;
     }
-}
 
-public void adicionarDescoberta(Descoberta d) { descobertas.add(d); }
-public ArrayList<Descoberta> getDescobertas() { return descobertas; }
+    // ---------- Estatísticas ----------
 
-public int contarDescobertas(Missao m) {
-    int n = 0;
-    for (Descoberta d : descobertas) if (d.getMissao() == m) n++;
-    return n;
-}
+    // missões em que o habitante participa (qualquer estado)
+    public int contarMissoesParticipadas(Habitante h) {
+        int n = 0;
+        for (Missao m : missoes) {
+            if (m.getEquipa().contains(h)) n++;
+        }
+        return n;
+    }
 
-public int contarDescobertas(Habitante h) {
-    int n = 0;
-    for (Descoberta d : descobertas) if (d.getResponsavel() == h) n++;
-    return n;
-}
+    // missões em que participou e que já estão concluídas
+    public int contarMissoesRealizadas(Habitante h) {
+        int n = 0;
+        for (Missao m : missoes) {
+            if (m.getEstado() == EstadoMissao.CONCLUIDA && m.getEquipa().contains(h)) n++;
+        }
+        return n;
+    }
+
+    public int contarDescobertas(Habitante h) {
+        int n = 0;
+        for (Descoberta d : descobertas) {
+            if (d.getResponsavel() == h) n++;
+        }
+        return n;
+    }
 }

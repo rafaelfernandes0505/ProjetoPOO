@@ -13,7 +13,7 @@ public class Main {
         Sistema sistema = new Sistema();
 
         // 2. Administradores por defeito, para o primeiro login
-        sistema.adicionarUtilizador(new Administrador("Admin1", "Admin123@gmail.com", "admin123"));
+        sistema.adicionarUtilizador(new Administrador(null, "Admin123@gmail.com", "admin123"));
         sistema.adicionarUtilizador(new Administrador("Admin2", "Admin2123@gmail.com", "admin123"));
 
         // 3. DADOS DE TESTE (apagar quando houver persistência)

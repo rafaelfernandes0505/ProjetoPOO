@@ -5,12 +5,8 @@ import java.util.ArrayList;
 import backend.Sistema.Sistema;
 import backend.Utilizadores.Utilizador;
 import backend.colonias.Colonia;
-import backend.gestores.Administrador;
-import backend.gestores.Gestor;
-import backend.habitantes.Cientista;
-import backend.habitantes.Engenheiro;
-import backend.habitantes.Explorador;
-import backend.habitantes.Habitante;
+import backend.gestores.*;
+import backend.habitantes.*;
 import backend.missoes.Missao;
 import frontend.Leitor;
 

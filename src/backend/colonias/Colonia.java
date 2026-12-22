@@ -3,8 +3,9 @@ package backend.colonias;
 import java.util.ArrayList;
 
 import backend.habitantes.Habitante;
+import java.io.Serializable;
 
-public class Colonia {
+public class Colonia implements Serializable{
 
     private static int proximoId = 1;
 

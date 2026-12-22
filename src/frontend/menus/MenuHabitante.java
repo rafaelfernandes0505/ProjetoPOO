@@ -1,6 +1,8 @@
 package frontend.menus;
 
 import backend.Sistema.Sistema;
+import backend.Utilizadores.Utilizador;
+import backend.excecoes.DadosInvalidosException;
 import backend.habitantes.Habitante;
 import backend.missoes.Missao;
 import frontend.Leitor;
@@ -64,27 +66,34 @@ public abstract class MenuHabitante {
 
         int opcao = Leitor.LeitorIntervalo("O que deseja alterar? ", 0, 3);
         switch (opcao) {
-            case 1 -> {
-                habitante.setNome(Leitor.LeitorString("Novo nome: "));
-                System.out.println("Nome atualizado.");
+        case 1 -> {
+            habitante.setNome(Leitor.LeitorString("Novo nome: "));
+            System.out.println("Nome atualizado.");
             }
-            case 2 -> {
+        case 2 -> {
+            while(true){
                 String novo = Leitor.LeitorString("Novo email: ");
                 // evita duplicados: só aceita se ninguém (a não ser o próprio) usar este email
-                Object existente = sistema.procurarUtilizadorPorEmail(novo);
-                if (existente != null && existente != habitante) {
-                    System.out.println("ERRO: Esse email já está em uso.");
-                } else {
+                Utilizador existente = sistema.procurarUtilizadorPorEmail(novo);
+            if (existente != null && existente != habitante) {
+                System.out.println("ERRO: Esse email já está em uso.");
+            } else {
+                try {
                     habitante.setEmail(novo);
                     System.out.println("Email atualizado.");
+                    break;
+                } catch (DadosInvalidosException e) {
+                    System.out.println("ERRO: " + e.getMessage());
                 }
             }
-            case 3 -> {
-                habitante.setPassword(Leitor.LeitorString("Nova password: "));
-                System.out.println("Password atualizada.");
-            }
-            case 0 -> { }
         }
+    }
+    case 3 -> {
+        habitante.setPassword(Leitor.LeitorString("Nova password: "));
+        System.out.println("Password atualizada.");
+    }
+    case 0 -> { }
+}
     }
 
     private void verMissoes() {

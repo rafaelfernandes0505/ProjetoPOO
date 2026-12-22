@@ -9,6 +9,7 @@ import backend.gestores.*;
 import backend.habitantes.*;
 import backend.missoes.Missao;
 import frontend.Leitor;
+import backend.excecoes.DadosInvalidosException;
 
 public class MenuAdministrador {
 
@@ -110,21 +111,25 @@ public class MenuAdministrador {
         }
         String password = Leitor.LeitorString("Password: ");
 
-        Habitante h = switch (tipo) {
-            case 1 -> new Cientista(nome, email, password,
-                    Leitor.LeitorString("Área científica: "));
-            case 2 -> new Engenheiro(nome, email, password,
-                    Leitor.LeitorString("Especialidade técnica: "));
-            default -> new Explorador(nome, email, password);
-        };
+       try {
+    Habitante h = switch (tipo) {
+        case 1 -> new Cientista(nome, email, password,
+                Leitor.LeitorString("Área científica: "));
+        case 2 -> new Engenheiro(nome, email, password,
+                Leitor.LeitorString("Especialidade técnica: "));
+        default -> new Explorador(nome, email, password);
+    };
 
-        if (sistema.adicionarHabitante(h)) {
-            System.out.println("Habitante adicionado (ID " + h.getId()
-                    + "). Atribua-lhe uma colónia na opção 9.");
-        } else {
-            System.out.println("ERRO: Não foi possível adicionar o habitante.");
-        }
+    if (sistema.adicionarHabitante(h)) {
+        System.out.println("Habitante adicionado (ID " + h.getId()
+                + "). Atribua-lhe uma colónia na opção 9.");
+    } else {
+        System.out.println("ERRO: Não foi possível adicionar o habitante.");
     }
+    } catch (DadosInvalidosException e) {
+    System.out.println("ERRO: " + e.getMessage());
+        }
+}
 
     private void removerHabitante() {
         ArrayList<Habitante> habitantes = sistema.getHabitantes();
@@ -189,18 +194,25 @@ public class MenuAdministrador {
     // ---------- Gestores ----------
 
     private void adicionarGestor() {
-        String nome = Leitor.LeitorString("Nome completo: ");
-        String email = Leitor.LeitorString("Email: ");
-        if (sistema.procurarUtilizadorPorEmail(email) != null) {
-            System.out.println("ERRO: Esse email já está em uso.");
-            return;
-        }
-        String password = Leitor.LeitorString("Password: ");
+    Colonia colonia = escolherColonia();
+    if (colonia == null) return; // sem colónia não há gestor
 
-        Gestor g = new Gestor(nome, email, password);
+    String nome = Leitor.LeitorString("Nome completo: ");
+    String email = Leitor.LeitorString("Email: ");
+    if (sistema.procurarUtilizadorPorEmail(email) != null) {
+        System.out.println("ERRO: Esse email já está em uso.");
+        return;
+    }
+    String password = Leitor.LeitorString("Password: ");
+
+    try {
+        Gestor g = new Gestor(nome, email, password, colonia);
         sistema.adicionarUtilizador(g);
         System.out.println("Gestor adicionado com sucesso (ID " + g.getId() + ").");
+    } catch (DadosInvalidosException e) {
+        System.out.println("ERRO: " + e.getMessage());
     }
+}
 
     private void removerGestor() {
         ArrayList<Gestor> gestores = sistema.getGestores();

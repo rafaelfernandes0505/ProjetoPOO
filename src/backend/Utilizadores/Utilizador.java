@@ -1,10 +1,13 @@
 package backend.Utilizadores;
+import java.io.Serializable;
 
 import backend.excecoes.DadosInvalidosException;
+import backend.colonias.Colonia;
 
-public abstract class Utilizador {
+public abstract class Utilizador implements Serializable{
 
     private static int proximoId = 1;
+    private static final long serialVersionUID = 1L;
 
     private final int id;
     private String nome;
@@ -31,7 +34,7 @@ public abstract class Utilizador {
 
     public String getEmail() { return email; }
     public void setEmail(String email) {
-        if (email == null || !email.trim().matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
+        if (email == null || !email.trim().matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) { //ajuda de inteligencia artificial (formato do email)
             throw new DadosInvalidosException("O email '" + email + "' não é válido.");
         }
         this.email = email.trim();

@@ -5,6 +5,7 @@ import backend.Sistema.Sistema;
 import backend.Utilizadores.Utilizador;
 import backend.gestores.*;
 import backend.habitantes.*;
+import java.io.IOException;
 
 public class menu {
 
@@ -31,6 +32,13 @@ public class menu {
                     fazerlogin();
                     break;
                 case 0:
+                    try {
+                        sistema.guardar("dados.dat");
+                        System.out.println("Dados guardados.");
+                        }
+                    catch (IOException e) {
+                            System.out.println("ERRO ao guardar: " + e.getMessage());
+                        }
                     System.out.println("A sair...");
                     on = false;
                     break;

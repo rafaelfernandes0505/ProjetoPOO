@@ -9,13 +9,38 @@ import backend.habitantes.Habitante;
 import backend.missoes.Descoberta;
 import backend.missoes.EstadoMissao;
 import backend.missoes.Missao;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.ObjectOutputStream;
+import java.io.Serializable;
+import java.io.FileInputStream;
+import java.io.ObjectInputStream;
 
-public class Sistema {
+
+
+
+public class Sistema implements Serializable{
+
+    private static final long serialVersionUID = 1L;
 
     private ArrayList<Utilizador> utilizadores = new ArrayList<>();
     private ArrayList<Colonia> colonias = new ArrayList<>();
     private ArrayList<Missao> missoes = new ArrayList<>();
     private ArrayList<Descoberta> descobertas = new ArrayList<>();
+
+    // ---------- Persistência ----------
+
+    public void guardar(String ficheiro) throws IOException {
+        try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(ficheiro))) {
+        out.writeObject(this);
+        }
+    }
+
+    public static Sistema carregar(String ficheiro) throws IOException, ClassNotFoundException {
+    try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(ficheiro))) {
+        return (Sistema) in.readObject();
+        }
+    }
 
     // ---------- Utilizadores ----------
 

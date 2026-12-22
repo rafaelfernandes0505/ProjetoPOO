@@ -4,9 +4,12 @@ import java.util.ArrayList;
 
 import backend.gestores.Gestor;
 import backend.habitantes.Habitante;
+import java.io.Serializable;
+import java.io.IOException;
+import java.io.ObjectInputStream;
 
-public class Missao {
-
+public class Missao implements Serializable{
+    private static final long serialVersionUID = 1L;
     private static int proximoId = 1;
 
     private final int id;
@@ -51,4 +54,12 @@ public class Missao {
     public boolean removerParticipante(Habitante h) {
         return equipa.remove(h);
     }
+
+    // chamado automaticamente pelo Java ao carregar cada missão
+    private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
+        in.defaultReadObject();      // lê os atributos normalmente
+            if (id >= proximoId) {
+                proximoId = id + 1;      // o próximo ID fica acima deste
+            }
+}
 }

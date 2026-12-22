@@ -5,6 +5,8 @@ import backend.Utilizadores.Utilizador;
 
 public abstract class Habitante extends Utilizador {
 
+    private static final long serialVersionUID = 1L;
+
     private String profissao;
     private Colonia colonia; // null enquanto não for atribuído a nenhuma colónia
 

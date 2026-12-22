@@ -8,7 +8,7 @@ import backend.habitantes.Habitante;
 import backend.missoes.*;
 import frontend.Leitor;
 
-public class MenuGestor {
+public class MenuGestor implements Menu {
 
     private final Sistema sistema;
     private final Gestor gestor;

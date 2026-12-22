@@ -34,7 +34,7 @@ public class Main {
             carregarDadosTeste(sistema);
         }
 
-        new menu(sistema).iniciarMenu();
+        new MenuPrincipal(sistema).iniciarMenu();
     }
 
     private static void carregarDadosTeste(Sistema sistema) {

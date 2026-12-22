@@ -7,7 +7,7 @@ import backend.habitantes.Habitante;
 import backend.missoes.Missao;
 import frontend.Leitor;
 
-public abstract class MenuHabitante {
+public abstract class MenuHabitante implements Menu{
 
     protected final Sistema sistema;
     protected final Habitante habitante;
@@ -31,14 +31,16 @@ public abstract class MenuHabitante {
             System.out.println("2 - Editar os meus dados");
             System.out.println("3 - Ver as minhas missões");
             System.out.println("4 - Consultar estatísticas pessoais");
+            System.out.println("5 - Ver ranking de descobertas");
             System.out.println("0 - Logout");
 
-            int opcao = Leitor.LeitorIntervalo("Selecione uma opção: ", 0, 4);
+            int opcao = Leitor.LeitorIntervalo("Selecione uma opção: ", 0, 5);
             switch (opcao) {
                 case 1 -> verDados();
                 case 2 -> editarDados();
                 case 3 -> verMissoes();
                 case 4 -> verEstatisticas();
+                case 5 -> Ranking.mostrar(sistema);
                 case 0 -> { System.out.println("Sessão terminada."); on = false; }
             }
         }

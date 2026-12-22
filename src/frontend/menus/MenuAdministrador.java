@@ -11,10 +11,21 @@ import backend.missoes.Missao;
 import frontend.Leitor;
 import backend.excecoes.DadosInvalidosException;
 
-public class MenuAdministrador {
+public class MenuAdministrador implements Menu {
 
     private final Sistema sistema;
     private final Administrador administrador;
+    private static final String[] PLANETAS = { //Pedido a AI para verificar que tipo de planetas sao habitaveis segundo o solo rochoso e agua liquida
+    "Marte",
+    "Mercúrio",
+    "Vénus",
+    "Proxima Centauri b",
+    "TRAPPIST-1e",
+    "Kepler-186f",
+    "Kepler-452b",
+    "TOI-700 d",
+    "Teegarden b"
+    };
 
     public MenuAdministrador(Sistema sistema, Administrador administrador) {
         this.sistema = sistema;
@@ -34,9 +45,10 @@ public class MenuAdministrador {
             System.out.println("7 - Listar utilizadores");
             System.out.println("8 - Estatísticas e progresso das missões");
             System.out.println("9 - Atribuir habitante a colónia");
+            System.out.println("10 - Ver ranking de descobertas");
             System.out.println("0 - Logout");
 
-            int opcao = Leitor.LeitorIntervalo("Selecione uma opção: ", 0, 9);
+            int opcao = Leitor.LeitorIntervalo("Selecione uma opção: ", 0, 10);
             switch (opcao) {
                 case 1 -> criarColonia();
                 case 2 -> listarColonias();
@@ -47,6 +59,7 @@ public class MenuAdministrador {
                 case 7 -> sistema.listarUtilizadores();
                 case 8 -> verEstatisticas();
                 case 9 -> atribuirColonia();
+                case 10 -> Ranking.mostrar(sistema);
                 case 0 -> { System.out.println("Sessão terminada."); on = false; }
             }
         }
@@ -55,15 +68,25 @@ public class MenuAdministrador {
     // ---------- Colónias ----------
 
     private void criarColonia() {
-        String nome = Leitor.LeitorString("Nome da colónia: ");
-        String planeta = Leitor.LeitorString("Planeta: ");
+    String nome = Leitor.LeitorString("Nome da colónia: ");
 
-        if (sistema.adicionarColonia(new Colonia(nome, planeta))) {
-            System.out.println("Colónia criada com sucesso.");
-        } else {
-            System.out.println("ERRO: Já existe uma colónia com esse nome.");
-        }
+    System.out.println("\n--- Planetas disponíveis ---");
+    for (int i = 0; i < PLANETAS.length; i++) {
+        System.out.println((i + 1) + " - " + PLANETAS[i]);
     }
+    System.out.println("0 - Cancelar");
+
+    int opcao = Leitor.LeitorIntervalo("Planeta: ", 0, PLANETAS.length);
+    if (opcao == 0) return;
+
+    String planeta = PLANETAS[opcao - 1];
+
+    if (sistema.adicionarColonia(new Colonia(nome, planeta))) {
+        System.out.println("Colónia criada com sucesso.");
+    } else {
+        System.out.println("ERRO: Já existe uma colónia com esse nome.");
+    }
+}
 
     private boolean listarColonias() {
         ArrayList<Colonia> colonias = sistema.getColonias();

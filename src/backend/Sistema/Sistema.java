@@ -15,6 +15,7 @@ import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.io.FileInputStream;
 import java.io.ObjectInputStream;
+import java.util.Comparator;
 
 
 
@@ -116,6 +117,15 @@ public class Sistema implements Serializable{
     // regista o habitante no sistema (ainda sem colónia)
     public boolean adicionarHabitante(Habitante h) {
         return adicionarUtilizador(h);
+    }
+    // habitantes ordenados por descobertas (mais primeiro) e depois por nome
+    public ArrayList<Habitante> getRankingHabitantes() {
+     ArrayList<Habitante> ranking = getHabitantes(); // é uma lista nova, posso ordená-la
+        ranking.sort(Comparator
+            .comparingInt((Habitante h) -> contarDescobertas(h))
+            .reversed()
+            .thenComparing(Habitante::getNome));
+        return ranking;
     }
 
     // atribui (ou muda) a colónia do habitante, mantendo os dois lados sincronizados

@@ -107,8 +107,10 @@ public class MenuAdministrador implements Menu {
     // devolve null se não houver colónias ou se o ID for inválido
     private Colonia escolherColonia() {
         if (!listarColonias()) return null;
-
+        
+        System.out.println("0 para cancelar");
         int id = Leitor.LeitorInt("ID da colónia: ");
+        if(id == 0) return null;
         Colonia c = sistema.procurarColoniaPorId(id);
         if (c == null) {
             System.out.println("ERRO: Colónia não encontrada.");

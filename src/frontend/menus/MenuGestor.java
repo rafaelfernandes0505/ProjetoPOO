@@ -139,45 +139,41 @@ public class MenuGestor implements Menu {
     // ---------- Participantes ----------
 
     private void adicionarParticipante() {
-        Missao m = escolherMissao();
-        if (m == null) return;
+    Missao m = escolherMissao();
+    if (m == null) return;
 
-        if (m.getEstado() == EstadoMissao.CONCLUIDA) {
-            System.out.println("ERRO: Não é possível alterar a equipa de uma missão concluída.");
-            return;
-        }
-
-        ArrayList<Habitante> habitantes = sistema.getHabitantes();
-        if (habitantes.isEmpty()) {
-            System.out.println("Não existem habitantes registados.");
-            return;
-        }
-
-        System.out.println("\n--- Habitantes ---");
-        for (Habitante h : habitantes) {
-            System.out.println(h + " | " + h.getClass().getSimpleName()
-                    + " | Colónia: " + h.getNomeColonia());
-        }
-
-        int id = Leitor.LeitorInt("ID do habitante a adicionar (0 para cancelar): ");
-        if (id == 0) return;
-
-        for (Habitante h : habitantes) {
-            if (h.getId() == id) {
-                if (!h.temColonia()) {
-                    System.out.println("ERRO: Este habitante ainda não tem colónia atribuída.");
-                    return;
-                }
-                if (m.adicionarParticipante(h)) {
-                    System.out.println(h.getNome() + " adicionado à missão.");
-                } else {
-                    System.out.println("ERRO: Esse habitante já faz parte da equipa.");
-                }
-                return;
-            }
-        }
-        System.out.println("ERRO: Habitante não encontrado.");
+    if (m.getEstado() == EstadoMissao.CONCLUIDA) {
+        System.out.println("ERRO: Não é possível alterar a equipa de uma missão concluída.");
+        return;
     }
+
+    // só os habitantes da colónia da missão
+    ArrayList<Habitante> habitantes = m.getColonia().getHabitantes();
+    if (habitantes.isEmpty()) {
+        System.out.println("A colónia não tem habitantes.");
+        return;
+    }
+
+    System.out.println("\n--- Habitantes da colónia " + m.getColonia().getNome() + " ---");
+    for (Habitante h : habitantes) {
+        System.out.println(h + " | " + h.getClass().getSimpleName());
+    }
+
+    int id = Leitor.LeitorInt("ID do habitante a adicionar (0 para cancelar): ");
+    if (id == 0) return;
+
+    for (Habitante h : habitantes) {
+        if (h.getId() == id) {
+            if (m.adicionarParticipante(h)) {
+                System.out.println(h.getNome() + " adicionado à missão.");
+            } else {
+                System.out.println("ERRO: Esse habitante já faz parte da equipa.");
+            }
+            return;
+        }
+    }
+    System.out.println("ERRO: Habitante não encontrado nesta colónia.");
+}
 
     private void removerParticipante() {
         Missao m = escolherMissao();

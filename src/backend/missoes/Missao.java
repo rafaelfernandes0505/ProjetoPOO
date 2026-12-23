@@ -7,6 +7,7 @@ import backend.habitantes.Habitante;
 import java.io.Serializable;
 import java.io.IOException;
 import java.io.ObjectInputStream;
+import backend.colonias.Colonia;
 
 public class Missao implements Serializable{
     private static final long serialVersionUID = 1L;
@@ -26,7 +27,12 @@ public class Missao implements Serializable{
         this.gestor = gestor;
         this.equipa = new ArrayList<>();
         this.estado = EstadoMissao.PLANEADA;
+        this.colonia = gestor.getColonia();
     }
+
+    private final Colonia colonia;
+
+    public Colonia getColonia() { return colonia; }
 
     public int getId() { return id; }
 
@@ -44,12 +50,12 @@ public class Missao implements Serializable{
     public void setEstado(EstadoMissao estado) { this.estado = estado; }
 
     public boolean adicionarParticipante(Habitante h) {
-        if (equipa.contains(h)) {
-            return false;
-        }
-        equipa.add(h);
-        return true;
+    if (h.getColonia() != colonia || equipa.contains(h)) {
+        return false;
     }
+    equipa.add(h);
+    return true;
+}
 
     public boolean removerParticipante(Habitante h) {
         return equipa.remove(h);

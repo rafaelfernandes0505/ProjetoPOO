@@ -129,19 +129,27 @@ public class Sistema implements Serializable{
     }
 
     // atribui (ou muda) a colónia do habitante, mantendo os dois lados sincronizados
-    public boolean atribuirColonia(Habitante h, Colonia nova) {
-        if (nova == null) return false;
+public boolean atribuirColonia(Habitante h, Colonia nova) {
+    if (nova == null) return false;
 
-        Colonia atual = h.getColonia();
-        if (atual == nova) return false;
+    Colonia atual = h.getColonia();
+    if (atual == nova) return false;
 
-        if (atual != null) {
-            atual.removerHabitante(h.getId());
+    if (atual != null) {
+        atual.removerHabitante(h.getId());
+
+        // sai das missões da colónia antiga que ainda não terminaram
+        for (Missao m : missoes) {
+            if (m.getEstado() != EstadoMissao.CONCLUIDA) {
+                m.removerParticipante(h);
+            }
         }
-        nova.adicionarHabitante(h);
-        h.setColonia(nova);
-        return true;
     }
+
+    nova.adicionarHabitante(h);
+    h.setColonia(nova);
+    return true;
+}
 
     // remove da colónia (se tiver), de todas as equipas e do sistema
     public boolean removerHabitante(Habitante h) {
@@ -206,25 +214,17 @@ public class Sistema implements Serializable{
     }
 
     // só permite avançar: PLANEADA -> EM_CURSO -> CONCLUIDA
-    public boolean alterarEstadoMissao(Missao m, EstadoMissao novo) {
-        EstadoMissao atual = m.getEstado();
-        if (novo.ordinal() <= atual.ordinal()) return false;
+public boolean alterarEstadoMissao(Missao m, EstadoMissao novo) {
+    EstadoMissao atual = m.getEstado();
+    if (novo.ordinal() <= atual.ordinal()) return false;
 
-        m.setEstado(novo);
+    m.setEstado(novo);
 
-        if (novo == EstadoMissao.CONCLUIDA) {
-            // conta 1 missão concluída por cada colónia presente na equipa
-            ArrayList<Colonia> contadas = new ArrayList<>();
-            for (Habitante h : m.getEquipa()) {
-                Colonia c = h.getColonia();
-                if (c != null && !contadas.contains(c)) {
-                    contadas.add(c);
-                    c.incrementarMissoesConcluidas();
-                }
-            }
-        }
-        return true;
+    if (novo == EstadoMissao.CONCLUIDA) {
+        m.getColonia().incrementarMissoesConcluidas();
     }
+    return true;
+}
 
     // ---------- Descobertas ----------
 

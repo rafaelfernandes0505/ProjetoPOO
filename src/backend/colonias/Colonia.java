@@ -4,6 +4,8 @@ import java.util.ArrayList;
 
 import backend.habitantes.Habitante;
 import java.io.Serializable;
+import java.io.IOException;
+import java.io.ObjectInputStream;
 
 public class Colonia implements Serializable{
 
@@ -22,7 +24,15 @@ public class Colonia implements Serializable{
         this.missoesConcluidas = 0;
         this.habitantes = new ArrayList<>();
     }
+    private static final long serialVersionUID = 1L;
 
+// chamado automaticamente pelo Java ao carregar cada colónia
+    private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
+        in.defaultReadObject();
+            if (id >= proximoId) {
+                proximoId = id + 1;
+    }
+}
     public int getId() { return id; }
     public String getNome() { return nome; }
     public String getPlaneta() { return planeta; }

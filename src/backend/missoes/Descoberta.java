@@ -4,6 +4,8 @@ import java.time.LocalDate;
 
 import backend.habitantes.Habitante;
 import java.io.Serializable;
+import java.io.IOException;
+import java.io.ObjectInputStream;
 
 public class Descoberta implements Serializable{
     private static final long serialVersionUID = 1L;
@@ -25,6 +27,13 @@ public class Descoberta implements Serializable{
         this.data = data;
         this.descricao = descricao;
     }
+    // chamado automaticamente pelo Java ao carregar cada objeto
+private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
+        in.defaultReadObject();
+            if (id >= proximoId) {
+                proximoId = id + 1;
+            }
+}
 
     public int getId() { return id; }
     public Missao getMissao() { return missao; }

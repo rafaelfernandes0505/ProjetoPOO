@@ -28,4 +28,8 @@ private static final long serialVersionUID = 1L;
     public ArrayList<Missao> getMissoes() {
         return missoes;
     }
+
+    public Colonia getColonia(){
+        return this.colonia;
+    }
 }

@@ -3,6 +3,8 @@ import java.io.Serializable;
 
 import backend.excecoes.DadosInvalidosException;
 import backend.colonias.Colonia;
+import java.io.IOException;
+import java.io.ObjectInputStream;
 
 public abstract class Utilizador implements Serializable{
 
@@ -13,6 +15,14 @@ public abstract class Utilizador implements Serializable{
     private String nome;
     private String email;
     private String password;
+
+    // chamado automaticamente pelo Java ao carregar cada objeto
+private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
+        in.defaultReadObject();
+            if (id >= proximoId) {
+                proximoId = id + 1;
+            }
+}
 
     protected Utilizador(String nome, String email, String password) {
         

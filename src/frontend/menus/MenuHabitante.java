@@ -74,8 +74,8 @@ public abstract class MenuHabitante implements Menu{
             }
         case 2 -> {
             while(true){
-                String novo = Leitor.LeitorString("Novo email: ");
-                // evita duplicados: só aceita se ninguém (a não ser o próprio) usar este email
+                String novo = Leitor.LeitorString("Novo email (0 para cancelar): ");
+                if (novo.equals("0")) break;
                 Utilizador existente = sistema.procurarUtilizadorPorEmail(novo);
             if (existente != null && existente != habitante) {
                 System.out.println("ERRO: Esse email já está em uso.");

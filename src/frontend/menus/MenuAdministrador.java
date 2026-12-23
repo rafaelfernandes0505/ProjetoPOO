@@ -46,9 +46,11 @@ public class MenuAdministrador implements Menu {
             System.out.println("8 - Estatísticas e progresso das missões");
             System.out.println("9 - Atribuir habitante a colónia");
             System.out.println("10 - Ver ranking de descobertas");
+            System.out.println("11 - Editar nome de colónia");
+            System.out.println("12 - Remover colónia");
             System.out.println("0 - Logout");
 
-            int opcao = Leitor.LeitorIntervalo("Selecione uma opção: ", 0, 10);
+            int opcao = Leitor.LeitorIntervalo("Selecione uma opção: ", 0, 12);
             switch (opcao) {
                 case 1 -> criarColonia();
                 case 2 -> listarColonias();
@@ -56,10 +58,12 @@ public class MenuAdministrador implements Menu {
                 case 4 -> removerHabitante();
                 case 5 -> adicionarGestor();
                 case 6 -> removerGestor();
-                case 7 -> sistema.listarUtilizadores();
+                case 7 -> listarUtilizadores();
                 case 8 -> verEstatisticas();
                 case 9 -> atribuirColonia();
                 case 10 -> Ranking.mostrar(sistema);
+                case 11 -> editarColonia();
+                case 12 -> removerColonia();
                 case 0 -> { System.out.println("Sessão terminada."); on = false; }
             }
         }
@@ -85,6 +89,31 @@ public class MenuAdministrador implements Menu {
         System.out.println("Colónia criada com sucesso.");
     } else {
         System.out.println("ERRO: Já existe uma colónia com esse nome.");
+    }
+}
+
+private void editarColonia() {
+    Colonia c = escolherColonia();
+    if (c == null) return;
+
+    String nome = Leitor.LeitorString("Novo nome: ");
+    if (sistema.alterarNomeColonia(c, nome)) {
+        System.out.println("Nome atualizado.");
+    } else {
+        System.out.println("ERRO: Já existe uma colónia com esse nome.");
+    }
+}
+
+private void removerColonia() {
+    Colonia c = escolherColonia();
+    if (c == null) return;
+
+    if (!Leitor.LeitorConfirmacao("Remover " + c.getNome() + "?")) return;
+
+    if (sistema.removerColonia(c)) {
+        System.out.println("Colónia removida.");
+    } else {
+        System.out.println("ERRO: A colónia ainda tem habitantes, gestores ou missões.");
     }
 }
 
@@ -154,8 +183,14 @@ public class MenuAdministrador implements Menu {
     } catch (DadosInvalidosException e) {
     System.out.println("ERRO: " + e.getMessage());
         }
-}
 
+
+}
+    private void listarUtilizadores() {
+    for (Utilizador u : sistema.getUtilizadores()) {
+        System.out.println(u);
+    }
+}
     private void removerHabitante() {
         ArrayList<Habitante> habitantes = sistema.getHabitantes();
         if (habitantes.isEmpty()) {

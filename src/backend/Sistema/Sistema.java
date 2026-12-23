@@ -72,16 +72,7 @@ public class Sistema implements Serializable{
         return null;
     }
 
-    public void listarUtilizadores() {
-        if (utilizadores.isEmpty()) {
-            System.out.println("Não existem utilizadores registados.");
-            return;
-        }
-
-        for (int i = 0; i < utilizadores.size(); i++) {
-            System.out.println((i + 1) + ". " + utilizadores.get(i));
-        }
-    }
+    
 
     // devolve false se o email já existir (evita duplicados)
     public boolean adicionarUtilizador(Utilizador u) {
@@ -157,7 +148,9 @@ public boolean atribuirColonia(Habitante h, Colonia nova) {
             h.getColonia().removerHabitante(h.getId());
         }
         for (Missao m : missoes) {
+         if (m.getEstado() != EstadoMissao.CONCLUIDA) {
             m.removerParticipante(h);
+         }
         }
         return utilizadores.remove(h);
     }
@@ -216,7 +209,7 @@ public boolean atribuirColonia(Habitante h, Colonia nova) {
     // só permite avançar: PLANEADA -> EM_CURSO -> CONCLUIDA
 public boolean alterarEstadoMissao(Missao m, EstadoMissao novo) {
     EstadoMissao atual = m.getEstado();
-    if (novo.ordinal() <= atual.ordinal()) return false;
+    if (novo.ordinal() != atual.ordinal() + 1) return false;
 
     m.setEstado(novo);
 
@@ -273,4 +266,28 @@ public boolean alterarEstadoMissao(Missao m, EstadoMissao novo) {
         }
         return n;
     }
+
+    // devolve false se já existir outra colónia com esse nome
+public boolean alterarNomeColonia(Colonia c, String novoNome) {
+    for (Colonia existente : colonias) {
+        if (existente != c && existente.getNome().equalsIgnoreCase(novoNome.trim())) {
+            return false;
+        }
+    }
+    c.setNome(novoNome);
+    return true;
+}
+
+// só remove colónias sem habitantes, gestores e missões
+public boolean removerColonia(Colonia c) {
+    if (!c.getHabitantes().isEmpty()) return false;
+
+    for (Gestor g : getGestores()) {
+        if (g.getColonia() == c) return false;
+    }
+    for (Missao m : missoes) {
+        if (m.getColonia() == c) return false;
+    }
+    return colonias.remove(c);
+}
 }

@@ -2,6 +2,7 @@ package backend.colonias;
 
 import java.util.ArrayList;
 
+import backend.excecoes.DadosInvalidosException;
 import backend.habitantes.Habitante;
 import java.io.Serializable;
 import java.io.IOException;
@@ -69,4 +70,11 @@ public class Colonia implements Serializable{
         }
         return null;
     }
+
+    public void setNome(String nome) {
+    if (nome == null || nome.isBlank()) {
+        throw new DadosInvalidosException("O nome da colónia não pode ser vazio.");
+    }
+    this.nome = nome.trim();
+}
 }
